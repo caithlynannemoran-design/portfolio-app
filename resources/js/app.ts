@@ -13,6 +13,9 @@ void createInertiaApp({
         switch (true) {
             case name === 'Welcome':
                 return null;
+                    case name === 'Portfolio':
+            return null;
+
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
@@ -20,7 +23,9 @@ void createInertiaApp({
             default:
                 return AppLayout;
         }
+
     },
+
     withApp: (app) => {
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
