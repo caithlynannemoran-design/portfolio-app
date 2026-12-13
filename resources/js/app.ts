@@ -4,6 +4,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { defaultConfig, plugin as formKitPlugin } from '@formkit/vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -13,9 +14,8 @@ void createInertiaApp({
         switch (true) {
             case name === 'Welcome':
                 return null;
-                    case name === 'Portfolio':
-            return null;
-
+            case name === 'Portfolio':
+                return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
@@ -23,10 +23,12 @@ void createInertiaApp({
             default:
                 return AppLayout;
         }
-
     },
 
     withApp: (app) => {
+        // Register FormKit once so every page can use <FormKit>.
+        app.use(formKitPlugin, defaultConfig());
+
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
