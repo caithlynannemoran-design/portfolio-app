@@ -114,3 +114,7 @@ html:has(.pf) { scroll-behavior: smooth; }
     .pf section, .pf header { scroll-margin-top: 130px; }
     .pf-table th, .pf-table td { padding: 8px 10px; font-size: 13px; }
 }
+
+@media (max-width: 560px) {
+    .pf-subtitle { letter-spacing: 3px; margin-top: 14px; }
+}
