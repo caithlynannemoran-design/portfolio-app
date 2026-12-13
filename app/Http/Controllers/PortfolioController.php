@@ -11,8 +11,8 @@ class PortfolioController extends Controller
     public function index(): Response
     {
         return Inertia::render('Portfolio', [
-            'projects' => Project::orderByDesc('created_at')
-                ->get(['id', 'title', 'description', 'category', 'project_url']),
+            'projects' => Project::latest('id')
+    ->get(['id', 'title', 'description', 'category', 'project_url', 'image']),
         ]);
     }
 }
