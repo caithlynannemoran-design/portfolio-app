@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, FolderKanban, LayoutGrid } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { BookOpen, FolderGit2, FolderKanban, LayoutGrid, Mail } from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -18,18 +19,33 @@ import {
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const page = usePage<{ auth: { isOwner: boolean } }>();
+
+const baseNavItems: NavItem[] = [
     {
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },
+];
+
+const ownerNavItems: NavItem[] = [
     {
         title: 'Manage Projects',
         href: '/projects/manage',
         icon: FolderKanban,
     },
+    {
+        title: 'Inbox',
+        href: '/inbox',
+        icon: Mail,
+    },
 ];
+
+// Only the owner sees the management links. The server still enforces access.
+const mainNavItems = computed<NavItem[]>(() =>
+    page.props.auth.isOwner ? [...baseNavItems, ...ownerNavItems] : baseNavItems,
+);
 
 const footerNavItems: NavItem[] = [
     {

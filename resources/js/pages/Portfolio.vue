@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import '../../css/portfolio.css';
 import { Head } from '@inertiajs/vue3';
+import { http, requestFailure } from '@/services/http';
+import { ref } from 'vue';
 
 type Project = {
     id: number;
@@ -41,6 +43,29 @@ const education = [
     { year: '2024', title: 'Database Management Training', school: 'Cisco Networking Academy', details: 'Learned to design tables, write basic SQL queries, and organize data using relationships between tables.' },
     { year: '2025', title: 'Data Analytics Essentials', school: 'Cisco Networking Academy', details: 'Learned how data is connected, organized, and stored, and how it supports decision-making.' },
 ];
+
+const form = ref({ name: '', email: '', subject: '', body: '' });
+const errors = ref<Record<string, string[]>>({});
+const sending = ref(false);
+const status = ref('');
+
+async function send() {
+    if (sending.value) return;
+    sending.value = true;
+    errors.value = {};
+    status.value = '';
+    try {
+        await http.post('/contact', form.value);
+        form.value = { name: '', email: '', subject: '', body: '' };
+        status.value = 'Thank you! Your message was sent.';
+    } catch (error) {
+        const failure = requestFailure(error);
+        errors.value = failure.fields;
+        status.value = failure.message;
+    } finally {
+        sending.value = false;
+    }
+}
 </script>
 
 <template>
@@ -200,10 +225,34 @@ const education = [
             </div>
         </section>
 
-        <section id="connect" class="pf-connect">
+                <section id="connect" class="pf-connect">
             <h2>Let's Connect</h2>
-            <p>Interested in my work? You can find my code and projects on GitHub.</p>
-            <a href="https://github.com/caithlynannemoran-design" class="pf-btn"
+            <p>Send me a message, or find my code and projects on GitHub.</p>
+
+            <form class="pf-form" @submit.prevent="send">
+                <label>Name
+                    <input v-model="form.name" type="text" maxlength="100" required />
+                    <small v-if="errors.name">{{ errors.name[0] }}</small>
+                </label>
+                <label>Email
+                    <input v-model="form.email" type="email" maxlength="150" required />
+                    <small v-if="errors.email">{{ errors.email[0] }}</small>
+                </label>
+                <label>Subject (optional)
+                    <input v-model="form.subject" type="text" maxlength="120" />
+                    <small v-if="errors.subject">{{ errors.subject[0] }}</small>
+                </label>
+                <label>Message
+                    <textarea v-model="form.body" rows="5" maxlength="3000" required></textarea>
+                    <small v-if="errors.body">{{ errors.body[0] }}</small>
+                </label>
+                <button type="submit" class="pf-btn" :disabled="sending">
+                    {{ sending ? 'Sending...' : 'Send message' }}
+                </button>
+                <p v-if="status" class="pf-status">{{ status }}</p>
+            </form>
+
+            <a href="https://github.com/caithlynannemoran-design" class="pf-link-light"
                target="_blank" rel="noopener">Visit my GitHub</a>
         </section>
 
