@@ -37,6 +37,9 @@ php artisan key:generate
    php artisan migrate
    ```
 
+## Demo Video
+https://drive.google.com/file/d/1DtFZ2o8AclMqV--ZWqePrZ4Yd6GhUSIu/view?usp=sharing
+
 ### Demo owner account
 
 1. In `.env`, set your own values:
